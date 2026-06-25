@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockIQ — E-Commerce Price Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: #1a1d2e;
+      border-bottom: 1px solid #2d3155;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header .logo { font-size: 22px; font-weight: 700; color: #7c6af7; }
+    header .sub  { font-size: 13px; color: #64748b; }
+
+    /* ── NAV TABS ── */
+    nav {
+      background: #1a1d2e;
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid #2d3155;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      padding: 14px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+    }
+    nav button.active, nav button:hover {
+      color: #7c6af7;
+      border-bottom-color: #7c6af7;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main { padding: 32px; max-width: 1200px; margin: auto; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── CARDS ── */
+    .card {
+      background: #1a1d2e;
+      border: 1px solid #2d3155;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 20px;
+    }
+
+    /* ── GRID ── */
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* ── STAT BOXES ── */
+    .stat {
+      background: #0f1117;
+      border: 1px solid #2d3155;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+    .stat .val { font-size: 22px; font-weight: 700; color: #7c6af7; }
+    .stat .lbl { font-size: 11px; color: #64748b; margin-top: 4px; text-transform: uppercase; letter-spacing:.05em; }
+
+    /* ── PRODUCT TABLE ── */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 14px; color: #64748b; font-weight: 500; border-bottom: 1px solid #2d3155; }
+    td { padding: 12px 14px; border-bottom: 1px solid #1e2235; }
+    tr:last-child td { border: none; }
+    tr:hover td { background: #1e2235; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.phones    { background:#1e1b4b; color:#a5b4fc; }
+    .badge.laptops   { background:#052e16; color:#86efac; }
+    .badge.cameras   { background:#431407; color:#fdba74; }
+    .badge.audio     { background:#1c1917; color:#d6d3d1; }
+    .badge.tablets   { background:#0c1a2e; color:#93c5fd; }
+    .badge.accessories { background:#2d1b4e; color:#d8b4fe; }
+
+    /* ── CONTROLS ── */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    select, input[type=text], input[type=number] {
+      background: #0f1117;
+      border: 1px solid #2d3155;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: #7c6af7; }
+    button.btn {
+      background: #7c6af7;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    button.btn:hover { background: #6355e0; }
+    button.btn.danger { background: #dc2626; }
+    button.btn.danger:hover { background: #b91c1c; }
+    button.btn.ghost {
+      background: transparent;
+      border: 1px solid #2d3155;
+      color: #94a3b8;
+    }
+    button.btn.ghost:hover { border-color: #7c6af7; color: #7c6af7; }
+
+    /* ── ALERT BOX ── */
+    .alert-box {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .alert-box.high   { background: #451a03; border-left: 3px solid #f97316; color: #fed7aa; }
+    .alert-box.low    { background: #052e16; border-left: 3px solid #22c55e; color: #bbf7d0; }
+    .alert-box.stable { background: #0c1a2e; border-left: 3px solid #3b82f6; color: #bfdbfe; }
+
+    /* ── METRICS ── */
+    .price-bar {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      height: 80px;
+      margin: 16px 0;
+    }
+    .price-bar .bar {
+      flex: 1;
+      background: #7c6af7;
+      border-radius: 4px 4px 0 0;
+      position: relative;
+      transition: height .4s;
+    }
+    .price-bar .bar:hover { background: #a78bfa; }
+    .price-bar .bar span {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    /* ── TOP 5 HEAP ── */
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid #1e2235;
+    }
+    .rank-item:last-child { border: none; }
+    .rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #7c6af7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .rank-num.gold   { background: #92400e; color: #fcd34d; }
+    .rank-num.silver { background: #374151; color: #d1d5db; }
+    .rank-num.bronze { background: #451a03; color: #fb923c; }
+    .rank-name { flex: 1; font-size: 14px; }
+    .rank-price { font-size: 14px; font-weight: 700; color: #7c6af7; }
+
+    /* ── UNDO LOG ── */
+    .log-item {
+      padding: 10px 14px;
+      background: #0f1117;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      border-left: 2px solid #2d3155;
+    }
+
+    /* ── SEARCH RESULT ── */
+    .result-card {
+      background: #0f1117;
+      border: 1px solid #7c6af7;
+      border-radius: 10px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.show { display: block; }
+    .result-card .prod-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .result-card .prod-price { font-size: 24px; font-weight: 700; color: #7c6af7; }
+
+    /* ── DSA SECTION ── */
+    .dsa-item {
+      border: 1px solid #2d3155;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .dsa-item h3 { font-size: 14px; font-weight: 700; color: #a78bfa; margin-bottom: 6px; }
+    .dsa-item p  { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+    .dsa-item .big-o {
+      display: inline-block;
+      background: #1e1b4b;
+      color: #a5b4fc;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    /* ── LOADING ── */
+    .loading { color: #64748b; font-size: 13px; padding: 20px 0; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">⚡ StockIQ</div>
+    <div class="sub">E-Commerce Price Intelligence Dashboard</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button onclick="showTab('metrics')">📈 C2 — Price Metrics</button>
+  <button onclick="showTab('alerts')">🔔 C3 — Alerts</button>
+  <button onclick="showTab('search')">🔍 Search & Sort</button>
+  <button onclick="showTab('dsa')">🧠 DSA Guide</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- TAB 1: DASHBOARD -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tab-dashboard" class="tab-content active">
+
+    <div class="grid-3" id="stat-boxes">
+      <div class="stat"><div class="val" id="stat-total">—</div><div class="lbl">Total Products</div></div>
+      <div class="stat"><div class="val" id="stat-most">—</div><div class="lbl">Most Expensive</div></div>
+      <div class="stat"><div class="val" id="stat-least">—</div><div class="lbl">Cheapest</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🏆 Top 5 Most Expensive (Heap)</h2>
+      <div id="top5-list" class="loading">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>📦 All Products — Sorted by Price (Merge Sort)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price (KES)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="products-table">
+          <tr><td colspan="5" class="loading">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>💰 Update Price (+ Undo Stack)</h2>
+      <div class="controls">
+        <select id="update-product-id">
+          <option value="">Select product...</option>
+        </select>
+        <input type="number" id="update-new-price" placeholder="New price (KES)" />
+        <button class="btn" onclick="updatePrice()">Update Price</button>
+        <button class="btn ghost" onclick="undoPrice()">↩ Undo</button>
+      </div>
+      <div id="update-log"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- TAB 2: METRICS (C2 — DEQUE) -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tab-metrics" class="tab-content">
+    <div class="card">
+      <h2>📈 Rolling Price Metrics — Last 5 Prices (Sliding Window / Deque)</h2>
+      <div class="controls">
+        <select id="metrics-product-id" onchange="loadMetrics()">
+          <option value="">Select product...</option>
+        </select>
+      </div>
+      <div id="metrics-result" class="loading">Select a product above.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- TAB 3: ALERTS (C3 — QUEUE + HEAP) -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tab-alerts" class="tab-content">
+    <div class="card">
+      <h2>🔔 Price Alerts — Queue + Heap</h2>
+      <div class="controls">
+        <select id="alert-product-id" onchange="loadAlerts()">
+          <option value="">Select product...</option>
+        </select>
+      </div>
+      <div id="alerts-result" class="loading">Select a product above.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- TAB 4: SEARCH & SORT -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tab-search" class="tab-content">
+
+    <div class="card">
+      <h2>🔍 Binary Search — Find Product by ID</h2>
+      <p style="font-size:13px;color:#64748b;margin-bottom:16px;">
+        Binary search splits the sorted list in half each step. Finds any product in O(log n) time.
+      </p>
+      <div class="controls">
+        <input type="text" id="search-id" placeholder="e.g. PROD003" />
+        <button class="btn" onclick="searchProduct()">Search</button>
+      </div>
+      <div id="search-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔃 Merge Sort — Products Cheapest to Most Expensive</h2>
+      <table>
+        <thead><tr><th>Rank</th><th>Product</th><th>Category</th><th>Price (KES)</th></tr></thead>
+        <tbody id="sorted-table"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- TAB 5: DSA GUIDE -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tab-dsa" class="tab-content">
+    <div class="card">
+      <h2>🧠 Data Structures Used in This Project</h2>
+
+      <div class="dsa-item">
+        <h3>🗂️ Hash Map (Dictionary)</h3>
+        <p>Stores all products with the product ID as the key. Looking up any product is instant — no looping needed. Like a contacts list on your phone.</p>
+        <span class="big-o">O(1) lookup</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>🪣 Deque (Sliding Window)</h3>
+        <p>Tracks the last 5 price changes per product. New prices join the right side, old prices fall off the left automatically. Used in C2 Rolling Metrics.</p>
+        <span class="big-o">O(1) add/remove</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>🏆 Heap (Priority Queue)</h3>
+        <p>Always keeps the most expensive product on top. Used to display Top 5 without sorting everything. Python uses a min-heap; we negate prices to simulate a max-heap.</p>
+        <span class="big-o">O(log n) insert/pop</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>🚶 Queue</h3>
+        <p>Stores price alerts in FIFO order — first alert triggered is first delivered. Used in C3 Alert System. Built using Python's deque with append/popleft.</p>
+        <span class="big-o">O(1) enqueue/dequeue</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>📚 Stack</h3>
+        <p>Every price update pushes the old price onto a stack. Clicking Undo pops the most recent change and restores it. Last In, First Out — exactly like Ctrl+Z.</p>
+        <span class="big-o">O(1) push/pop</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>🔃 Merge Sort</h3>
+        <p>Sorts all products by price from cheapest to most expensive. Splits the list in half, sorts each half, then merges them back. O(n log n) — the gold standard for sorting.</p>
+        <span class="big-o">O(n log n)</span>
+      </div>
+
+      <div class="dsa-item">
+        <h3>🔍 Binary Search</h3>
+        <p>Finds a product by ID without checking every product. Cuts the sorted list in half each step. 10,000 products = only 13 steps maximum.</p>
+        <span class="big-o">O(log n)</span>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── GLOBALS ──
+  let allProducts = [];
+
+  // ── TAB SWITCHING ──
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── FORMAT PRICE ──
+  function fmt(n) { return 'KES ' + Number(n).toLocaleString(); }
+
+  // ── CATEGORY BADGE ──
+  function badge(cat) {
+    const cls = cat.toLowerCase();
+    return `<span class="badge ${cls}">${cat}</span>`;
+  }
+
+  // ── LOAD ALL PRODUCTS ──
+  async function loadProducts() {
+    const res  = await fetch('/api/products');
+    allProducts = await res.json();
+
+    // Stats
+    document.getElementById('stat-total').textContent = allProducts.length;
+
+    // Sorted for stats
+    const sorted = [...allProducts].sort((a,b) => b.price - a.price);
+    document.getElementById('stat-most').textContent  = fmt(sorted[0].price);
+    document.getElementById('stat-least').textContent = fmt(sorted[sorted.length-1].price);
+
+    // Populate selects
+    ['update-product-id','metrics-product-id','alert-product-id'].forEach(id => {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '<option value="">Select product...</option>';
+      allProducts.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        sel.appendChild(opt);
+      });
+    });
+
+    // Products table (sorted by price via merge sort API)
+    loadSorted();
+  }
+
+  // ── LOAD SORTED (merge sort API) ──
+  async function loadSorted() {
+    const res  = await fetch('/api/sorted');
+    const data = await res.json();
+
+    // Dashboard table
+    document.getElementById('products-table').innerHTML = data.map((p,i) => `
+      <tr>
+        <td style="color:#64748b">${i+1}</td>
+        <td style="font-weight:600">${p.name}</td>
+        <td>${badge(p.category)}</td>
+        <td style="color:#7c6af7;font-weight:700">${fmt(p.price)}</td>
+        <td><button class="btn ghost" style="padding:6px 12px;font-size:11px"
+            onclick="quickView('${p.id}')">View</button></td>
+      </tr>`).join('');
+
+    // Search tab sorted table
+    document.getElementById('sorted-table').innerHTML = data.map((p,i) => `
+      <tr>
+        <td style="color:#64748b">${i+1}</td>
+        <td>${p.name}</td>
+        <td>${badge(p.category)}</td>
+        <td style="color:#7c6af7;font-weight:700">${fmt(p.price)}</td>
+      </tr>`).join('');
+  }
+
+  // ── TOP 5 HEAP ──
+  async function loadTop5() {
+    const res  = await fetch('/api/top');
+    const data = await res.json();
+    const medals = ['gold','silver','bronze'];
+    document.getElementById('top5-list').innerHTML = data.map((p,i) => `
+      <div class="rank-item">
+        <div class="rank-num ${medals[i]||''}">${p.rank}</div>
+        <div class="rank-name">${p.name}</div>
+        <div class="rank-price">${fmt(p.price)}</div>
+      </div>`).join('');
+  }
+
+  // ── METRICS (C2) ──
+  async function loadMetrics() {
+    const id = document.getElementById('metrics-product-id').value;
+    if (!id) return;
+    const res  = await fetch(`/api/metrics/${id}`);
+    const d    = await res.json();
+
+    const maxP = Math.max(...d.last_5_prices);
+    const bars = d.last_5_prices.map((p,i) => {
+      const h = Math.round((p / maxP) * 80);
+      return `<div class="bar" style="height:${h}px" title="${fmt(p)}"><span>D${i+1}</span></div>`;
+    }).join('');
+
+    document.getElementById('metrics-result').innerHTML = `
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="stat"><div class="val">${fmt(d.highest)}</div><div class="lbl">Highest (5-day)</div></div>
+        <div class="stat"><div class="val">${fmt(d.lowest)}</div><div class="lbl">Lowest (5-day)</div></div>
+        <div class="stat"><div class="val">${fmt(d.average)}</div><div class="lbl">Average (5-day)</div></div>
+      </div>
+      <p style="font-size:13px;color:#64748b;margin-bottom:8px">Last 5 prices — sliding window (Deque):</p>
+      <div class="price-bar">${bars}</div>
+      <p style="margin-top:28px;font-size:13px;color:#64748b">Today's price: <strong style="color:#e2e8f0">${fmt(d.today)}</strong></p>
+    `;
+  }
+
+  // ── ALERTS (C3) ──
+  async function loadAlerts() {
+    const id = document.getElementById('alert-product-id').value;
+    if (!id) return;
+    const res  = await fetch(`/api/alerts/${id}`);
+    const data = await res.json();
+
+    document.getElementById('alerts-result').innerHTML = data.map(a => {
+      const cls = a.type === 'HIGH PRICE' ? 'high' : a.type === 'LOW PRICE' ? 'low' : 'stable';
+      const icon = cls === 'high' ? '⚠️' : cls === 'low' ? '📉' : '✅';
+      return `<div class="alert-box ${cls}">
+        <strong>${icon} ${a.type}</strong> — ${a.message}<br>
+        <span style="font-size:11px;margin-top:4px;display:block">Current price: ${fmt(a.price)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ── BINARY SEARCH ──
+  async function searchProduct() {
+    const id  = document.getElementById('search-id').value.trim().toUpperCase();
+    const res = await fetch(`/api/search/${id}`);
+    const d   = await res.json();
+    const el  = document.getElementById('search-result');
+
+    if (d.error) {
+      el.innerHTML = `<div class="alert-box high" style="margin-top:12px">❌ ${d.error} — Binary search completed, ID not in catalog.</div>`;
+      el.className = 'show';
+    } else {
+      el.innerHTML = `
+        <div class="result-card show" style="margin-top:12px">
+          <div class="prod-name">${d.name}</div>
+          <div>${badge(d.category)}</div>
+          <div class="prod-price" style="margin-top:12px">${fmt(d.price)}</div>
+          <div style="font-size:12px;color:#64748b;margin-top:6px">ID: ${d.id}</div>
+        </div>`;
+    }
+  }
+
+  // ── UPDATE PRICE ──
+  async function updatePrice() {
+    const id    = document.getElementById('update-product-id').value;
+    const price = document.getElementById('update-new-price').value;
+    if (!id || !price) return alert('Select a product and enter a price.');
+
+    const res = await fetch(`/api/update/${id}/${price}`);
+    const d   = await res.json();
+
+    const log = document.getElementById('update-log');
+    const item = document.createElement('div');
+    item.className = 'log-item';
+    item.innerHTML = `✏️ <strong>${d.product}</strong> — ${fmt(d.old_price)} → <span style="color:#7c6af7">${fmt(d.new_price)}</span> (pushed to undo stack)`;
+    log.prepend(item);
+
+    document.getElementById('update-new-price').value = '';
+    loadProducts();
+    loadTop5();
+  }
+
+  // ── UNDO ──
+  async function undoPrice() {
+    const res = await fetch('/api/undo');
+    const d   = await res.json();
+
+    const log = document.getElementById('update-log');
+    const item = document.createElement('div');
+    item.className = 'log-item';
+    if (d.error) {
+      item.innerHTML = `⚠️ ${d.error}`;
+    } else {
+      item.innerHTML = `↩️ <strong>${d.product}</strong> restored to <span style="color:#22c55e">${fmt(d.restored_price)}</span>`;
+    }
+    log.prepend(item);
+    loadProducts();
+    loadTop5();
+  }
+
+  // ── QUICK VIEW ──
+  async function quickView(id) {
+    document.getElementById('metrics-product-id').value = id;
+    document.getElementById('alert-product-id').value   = id;
+    showTab('metrics');
+    document.querySelectorAll('nav button')[1].classList.add('active');
+    document.querySelectorAll('nav button')[0].classList.remove('active');
+    loadMetrics();
+  }
+
+  // ── INIT ──
+  loadProducts();
+  loadTop5();
+</script>
+</body>
+</html>
