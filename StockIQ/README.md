@@ -6,6 +6,7 @@ E-commerce platforms need to track thousands of product prices in real time,
 notify users when prices drop, and serve product data at high speed.
 StockIQ is the backend intelligence engine that powers those features.
 
+## Youtube link:https://youtu.be/9uTAkZ5RV1U?si=jNLixLPXQsVVvm6c
 ## How to Run
 pip install flask
 py app.py
@@ -39,16 +40,11 @@ Open browser: http://localhost:5000
 ## Team Roles
 | Role | Member |
 |---|---|
-| Team Lead | |
-| System Design Lead | |
-| DSA Lead | |
-| Backend Dev | |
-| Frontend Dev | |
-| Testing Lead | |
-| Documentation | |
-| Performance | |
-| Demo/Video | |
-| Integrator | |
+| Team Lead,System Design Lead |Candice Kendi BIT/2024/54724|
+| DSA Lead,Backend Dev,Frontend Dev |Kihara Wanderi BIT/2024/58742|
+| Testing Lead |Muriithi Mary BIT/2024/52919|
+| Documentation,Performance |Lynn Njambi BIT/2025/42443|
+| Demo/Video,Integrator |Esther Mwangi BIT/2025/41193|
 
 ## Test Results
 24/24 tests passing ✅
