@@ -31,11 +31,12 @@ Open browser: http://localhost:5000
 5. Scalability — Redis cache, time-series DB, load balancer
 
 ## Files
+- README.md — This file
 - app.py — Flask server + all DSA logic
 - main.py — DSA concepts demo
 - test.py — 24 test cases (all passing)
 - templates/index.html — Web dashboard
-- README.md — This file
+
 
 ## Team Roles
 | Role | Member |
@@ -47,7 +48,7 @@ Open browser: http://localhost:5000
 | Demo/Video,Integrator |Esther Mwangi BIT/2025/41193|
 
 ## Test Results
-24/24 tests passing ✅
+24/24 tests passing 
 
 ## References
 - Hemant Jain — Data Structures and Algorithms Made Easy
